@@ -841,7 +841,7 @@ fn builtin_maerklin_z_8994_and_8998_load_and_snap() {
 
     let z_straight = find_entry(&cats, "8500").expect("8500 Z straight");
     let s_tt = create_piece("s_tt".into(), z_straight, Transform { x: 85.0, y: 0.0, rotation: 0.0 }, None);
-    let s_tf = create_piece("s_tf".into(), z_straight, Transform { x: 290.0, y: 40.0, rotation: 0.0 }, None);
+    let s_tf = create_piece("s_tf".into(), z_straight, Transform { x: 290.0, y: 35.0, rotation: 0.0 }, None);
 
     let mut layout = make_layout_with_pieces(vec![tt, tf, s_tt, s_tf]);
     layout.scale = "Z".into();

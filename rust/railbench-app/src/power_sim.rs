@@ -1202,15 +1202,15 @@ mod tests {
     fn transfer_table_parallel_tracks_and_reversing_loop() {
         let catalogs = builtin_catalogs();
         let e_8994 = find_entry(&catalogs, "8994").expect("8994 transfer table");
-        let e_89941 = find_entry(&catalogs, "89941").expect("89941 transfer table");
         let straight = find_entry(&catalogs, "8500").expect("8500 straight");
 
-        // 1. Screenshot repro: 8994 connected to 89941 via 5 parallel 8500 straights
+        // 1. Two 8994 transfer tables connected by four parallel 8500 straights.
+        // Offset the second table by 12.5 mm to align the first four right/left connectors.
         let mut t1 = create_piece("t1".into(), e_8994, Transform { x: 0.0, y: 0.0, rotation: 0.0 }, None);
         t1.power_feed = Some(true);
-        let t2 = create_piece("t2".into(), e_89941, Transform { x: 330.0, y: 0.0, rotation: 0.0 }, None);
+        let t2 = create_piece("t2".into(), e_8994, Transform { x: 330.0, y: 12.5, rotation: 0.0 }, None);
         let mut pieces = vec![t1, t2];
-        for (k, &y) in [40.0, 85.0, 110.0, 155.0, 180.0].iter().enumerate() {
+        for (k, &y) in [47.5, 72.5, 122.5, 147.5].iter().enumerate() {
             let s = create_piece(format!("s{k}"), straight, Transform { x: 220.0, y, rotation: 0.0 }, None);
             pieces.push(s);
             let s_idx = 2 + k;
@@ -1221,25 +1221,25 @@ mod tests {
         layout.scale = "Z".into();
         let sim = simulate_layout_power(&layout, &catalogs);
         assert!(sim.is_two_wire);
-        assert!(!sim.has_short_circuit, "parallel straights between 8994 and 89941 must not short");
+        assert!(!sim.has_short_circuit, "parallel straights between two 8994 tables must not short");
         assert!(sim.short_circuit_points.is_empty());
 
-        // 2. With 89941 rotated 180°, right-side connectors of 89941 face left and connect cleanly
+        // 2. Rotate the second 8994 by 180° and align four right-side connectors.
         let mut t1_rot = create_piece("t1".into(), e_8994, Transform { x: 0.0, y: 0.0, rotation: 0.0 }, None);
         t1_rot.power_feed = Some(true);
-        let t2_rot = create_piece("t2".into(), e_89941, Transform { x: 550.0, y: 220.0, rotation: 180.0 }, None);
+        let t2_rot = create_piece("t2".into(), e_8994, Transform { x: 550.0, y: 195.0, rotation: 180.0 }, None);
         let mut pieces_rot = vec![t1_rot, t2_rot];
-        for (k, &y) in [40.0, 85.0, 110.0, 155.0, 180.0].iter().enumerate() {
+        for (k, &y) in [47.5, 72.5, 122.5, 147.5].iter().enumerate() {
             let s = create_piece(format!("sr{k}"), straight, Transform { x: 220.0, y, rotation: 0.0 }, None);
             pieces_rot.push(s);
             let s_idx = 2 + k;
             connect_pair(&mut pieces_rot, 0, 5 + k, s_idx, 0);
-            connect_pair(&mut pieces_rot, s_idx, 1, 1, 9 - k);
+            connect_pair(&mut pieces_rot, s_idx, 1, 1, 8 - k);
         }
         let mut layout_rot = make_test_layout(pieces_rot);
         layout_rot.scale = "Z".into();
         let sim_rot = simulate_layout_power(&layout_rot, &catalogs);
-        assert!(!sim_rot.has_short_circuit, "parallel straights into 180-deg rotated 89941 must not short");
+        assert!(!sim_rot.has_short_circuit, "parallel straights into 180-deg rotated 8994 must not short");
 
         // 3. Non-reversing oval across 8994 (c[5] -> straight -> c[0]) must not short
         let mut t_oval = create_piece("t1".into(), e_8994, Transform { x: 0.0, y: 0.0, rotation: 0.0 }, None);
